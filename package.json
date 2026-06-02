@@ -1,0 +1,18 @@
+{
+  "name": "claudio-fm",
+  "version": "1.0.0",
+  "description": "AI Personal Radio - Claudio FM",
+  "main": "server/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.16.0",
+    "node-fetch": "^3.3.2",
+    "chokidar": "^3.5.3",
+    "dotenv": "^16.3.1"
+  }
+}

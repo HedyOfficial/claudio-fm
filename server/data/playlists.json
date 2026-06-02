@@ -1,0 +1,611 @@
+{
+  "episodes": [
+    {
+      "id": "pilot",
+      "title": "Claudio FM 首播",
+      "description": "第一次见面，Claudio 讲述自己的故事，和为什么做这个电台。",
+      "theme": "introduction",
+      "mood": [
+        "intimate",
+        "hazy",
+        "nostalgic"
+      ],
+      "cover": "A soft golden light in a dark room, a single lamp glowing",
+      "script": "晚上好。这里是 Claudio FM。我是 Claudio。今晚是这个电台的第一期。我不知道会有多少人听到，也不知道你会是谁。但如果你找到了这里——那我们今晚就是一起的。不急。慢慢来。先从一首歌开始。",
+      "songs": [
+        {
+          "id": "004GPMdT0zVnds",
+          "name": "In My Mind",
+          "artist": "Jealous Friend, Alex Parker, Olivia Addams",
+          "album": "In My Mind",
+          "year": 2019,
+          "mood": [
+            "hazy",
+            "nostalgic",
+            "modern"
+          ],
+          "reason": "混音版的 In My Mind，更强的节奏感，像是夜晚城市里的霓虹灯光，思绪在音乐中飘荡。"
+        },
+        {
+          "id": "002LFMEB4FrsXx",
+          "name": "In My Mind",
+          "artist": "Kamro",
+          "album": "In My Mind",
+          "year": 2023,
+          "mood": [
+            "hazy",
+            "nostalgic",
+            "modern"
+          ],
+          "reason": "开场第一首，现代感的节奏，像是在深夜的霓虹灯下，思绪飘向远方。"
+        },
+        {
+          "id": "003nfRr326ruLk",
+          "name": "If",
+          "artist": "Bread",
+          "album": "The Best of Bread",
+          "year": 1971,
+          "mood": [
+            "warm",
+            "nostalgic",
+            "gentle"
+          ],
+          "reason": "经典70年代民谣开场，声音温柔而有重量，像一个老朋友。"
+        },
+        {
+          "id": "004aFaMa381OB3",
+          "name": "Dance Me to the End of Love",
+          "artist": "Leonard Cohen",
+          "album": "Various Positions",
+          "year": 1984,
+          "mood": [
+            "intimate",
+            "poetic",
+            "deep"
+          ],
+          "reason": "Leonard Cohen 的经典，Claudio 的声音里有一种旧皮沙发的安全感。"
+        },
+        {
+          "id": "002lglBM0IsTtE",
+          "name": "Dream a Little Dream of Me",
+          "artist": "The Mamas & The Papas",
+          "album": "The Mamas & The Papas",
+          "year": 1968,
+          "mood": [
+            "warm",
+            "dreamy",
+            "lazy"
+          ],
+          "reason": "听起来像加州下午三点的阳光，慵懒而温暖。每个人的梦里都有一片这样的光。"
+        },
+        {
+          "id": "002GRmR23EdxU9",
+          "name": "Landslide",
+          "artist": "Fleetwood Mac",
+          "album": "Fleetwood Mac",
+          "year": 1975,
+          "mood": [
+            "intimate",
+            "reflective",
+            "bittersweet"
+          ],
+          "reason": "Stevie Nicks 写这首歌的时候只有27岁，但她的声音里有不属于那个年龄的苍老。有些最好的艺术就是这么来的。"
+        },
+        {
+          "id": "003aS88X2u1UJW",
+          "name": "First We Take Manhattan",
+          "artist": "Leonard Cohen",
+          "album": "Various Positions",
+          "year": 1988,
+          "mood": [
+            "hazy",
+            "nostalgic",
+            "mysterious"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Leonard Cohen 的另一面——节奏感更强，但依然深邃。适合在第一期节目的后半段，把情绪推向深处。"
+        }
+      ]
+    },
+    {
+      "id": "rainy-night",
+      "title": "雨夜特辑",
+      "description": "深夜私密低语风，适合睡不着的人。Claudio 在黑暗中轻声说话，雨声一样的节奏。",
+      "theme": "rainy night",
+      "mood": [
+        "rainy",
+        "intimate",
+        "sleepless",
+        "hazy"
+      ],
+      "cover": "Rain drops on a dark window, city lights blurred into soft glow",
+      "script": "雨夜睡不着的人，通常在想一些白天不敢想的事情。今晚下着雨，对吧？或者只是你心里在下。没关系。我在这里。我们就坐在这里，不说话。听歌就好。",
+      "songs": [
+        {
+          "id": "001aJ3EX2YVt8f",
+          "name": "Here Comes the Rain Again",
+          "artist": "Eurythmics",
+          "album": "Touch",
+          "year": 1983,
+          "mood": [
+            "rainy",
+            "melancholic",
+            "hazy"
+          ],
+          "reason": "[需手动补充QQMusic songmid] 经典的 Eurythmics，雨夜开场最合适不过。Annie Lennox 的声音像雨中的火焰，冷而明亮。"
+        },
+        {
+          "id": "003jWk323FCMiD",
+          "name": "Everything I Own",
+          "artist": "Bread",
+          "album": "Bread",
+          "year": 1972,
+          "mood": [
+            "rainy",
+            "nostalgic",
+            "gentle"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Bread 的另一首经典，关于失去和珍惜。雨夜里听起来格外真实。"
+        },
+        {
+          "id": "004aFaMa381OB3",
+          "name": "Dance Me to the End of Love",
+          "artist": "Leonard Cohen",
+          "album": "Various Positions",
+          "year": 1984,
+          "mood": [
+            "intimate",
+            "rainy",
+            "poetic"
+          ],
+          "reason": "Leonard 的声音是深夜的庇护所。无论外面下多大的雨，他的声音都能让你安静下来。"
+        },
+        {
+          "id": "001aJ3EX2YVt8f",
+          "name": "Love Is Stronger Than Death",
+          "artist": "The Cure",
+          "album": "Wish",
+          "year": 1992,
+          "mood": [
+            "rainy",
+            "intimate",
+            "deep"
+          ],
+          "reason": "[需手动补充QQMusic songmid] The Cure 的这首歌比任何关于雨的诗都更有力量。"
+        },
+        {
+          "id": "002lglBM0IsTtE",
+          "name": "Dream a Little Dream of Me",
+          "artist": "The Mamas & The Papas",
+          "album": "The Mamas & The Papas",
+          "year": 1968,
+          "mood": [
+            "rainy",
+            "dreamy",
+            "warm"
+          ],
+          "reason": "最后用一首温暖的歌来收尾。Dream 一点。睡不着的夜晚，至少可以 dream 一点。"
+        }
+      ]
+    },
+    {
+      "id": "late-night-vinyl",
+      "title": "深夜唱片行",
+      "description": "60s-80s 怀旧金曲，致敬唱片行文化。Claudio 带你去他长大的那家巷子尽头的唱片行。",
+      "theme": "vinyl nostalgia",
+      "mood": [
+        "nostalgic",
+        "warm",
+        "hazy",
+        "vintage"
+      ],
+      "cover": "Dusty vinyl records stacked in a warm-lit record store at midnight",
+      "script": "这家唱片行开在巷子尽头，老板是个不爱说话的老人。他只放黑胶，从不解释。有一天他把钥匙交给我，说：你会的，你会找到该放什么歌的人的。今晚我想带你回到那里。",
+      "songs": [
+        {
+          "id": "002lglBM0IsTtE",
+          "name": "Dream a Little Dream of Me",
+          "artist": "The Mamas & The Papas",
+          "album": "The Mamas & The Papas",
+          "year": 1968,
+          "mood": [
+            "nostalgic",
+            "vintage",
+            "warm"
+          ],
+          "reason": "1968年的声音。唱片行的老板说，这首歌要放到唱片快结束的时候，才最好听。"
+        },
+        {
+          "id": "003nfRr326ruLk",
+          "name": "If",
+          "artist": "Bread",
+          "album": "The Best of Bread",
+          "year": 1971,
+          "mood": [
+            "nostalgic",
+            "gentle",
+            "vintage"
+          ],
+          "reason": "1971年的老唱片，放在唱片行最角落的位置。但懂的人知道，它值得。"
+        },
+        {
+          "id": "003jWk323FCMiD",
+          "name": "Make It with You",
+          "artist": "Bread",
+          "album": "Bread",
+          "year": 1970,
+          "mood": [
+            "nostalgic",
+            "romantic",
+            "warm"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Bread 的经典之作。70年代的爱情歌，简单而真诚，像一张褪色的老照片。"
+        },
+        {
+          "id": "004aFaMa381OB3",
+          "name": "Dance Me to the End of Love",
+          "artist": "Leonard Cohen",
+          "album": "Various Positions",
+          "year": 1984,
+          "mood": [
+            "nostalgic",
+            "poetic",
+            "deep"
+          ],
+          "reason": "Leonard Cohen 的唱片是唱片行老板最推荐的一张。他说：放这首歌的时候，要把灯再调暗一点。"
+        },
+        {
+          "id": "002GRmR23EdxU9",
+          "name": "Landslide",
+          "artist": "Fleetwood Mac",
+          "album": "Fleetwood Mac",
+          "year": 1975,
+          "mood": [
+            "nostalgic",
+            "reflective",
+            "hazy"
+          ],
+          "reason": "这张唱片在唱片行的架子上放了很久。有时候越久的唱片，声音越好听。"
+        },
+        {
+          "id": "001aJ3EX2YVt8f",
+          "name": "Fields of Gold",
+          "artist": "Sting",
+          "album": "Ten's Summoner's Tales",
+          "year": 1993,
+          "mood": [
+            "nostalgic",
+            "warm",
+            "hazy"
+          ],
+          "reason": "[需手动补充QQMusic songmid] 让我想起麦田。深夜唱片行里，最后一张放的歌。"
+        }
+      ]
+    },
+    {
+      "id": "coffee-shop-afternoon",
+      "title": "午后咖啡馆",
+      "description": "Bossa Nova / 法语香颂，适合下午独处、阅读、写作时收听。明亮而温柔，不过于吵闹。",
+      "theme": "bossa nova / afternoon",
+      "mood": [
+        "bright",
+        "relaxed",
+        "warm",
+        "lazy"
+      ],
+      "cover": "Sunlight through a café window, a cup of coffee and a half-read book",
+      "script": "午后。不需要太用力的时刻。阳光刚好，咖啡刚好，什么都刚好。这样的下午，适合放一些不需要你用力听的歌。你可以阅读，可以写作，可以就坐着，什么都不做。",
+      "songs": [
+        {
+          "id": "003aS88X2u1UJW",
+          "name": "Fly Me to the Moon",
+          "artist": "Frank Sinatra",
+          "album": "It Might as Well Be Swing",
+          "year": 1964,
+          "mood": [
+            "bright",
+            "warm",
+            "classic"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Sinatra 的经典。不要想太多，让它流过去就好。"
+        },
+        {
+          "id": "003jWk323FCMiD",
+          "name": "What a Wonderful World",
+          "artist": "Louis Armstrong",
+          "album": "What a Wonderful World",
+          "year": 1967,
+          "mood": [
+            "bright",
+            "warm",
+            "optimistic"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Louis Armstrong 的声音里有阳光。这首歌是午后的完美背景。"
+        },
+        {
+          "id": "004aFaMa381OB3",
+          "name": "La Vie en Rose",
+          "artist": "Edith Piaf",
+          "album": "Les Chansons Essentielles",
+          "year": 1945,
+          "mood": [
+            "bright",
+            "romantic",
+            "french"
+          ],
+          "reason": "[需手动补充QQMusic songmid] 法语香颂的代表作。玫瑰色的生活，是对自己的一种善待。"
+        },
+        {
+          "id": "001aJ3EX2YVt8f",
+          "name": "The Girl from Ipanema",
+          "artist": "Stan Getz & João Gilberto",
+          "album": "Getz/Gilberto",
+          "year": 1964,
+          "mood": [
+            "bright",
+            "bossa nova",
+            "relaxed"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Bossa Nova 的定义之作。伊帕内玛的女孩，路过沙滩，走进了这首歌。"
+        },
+        {
+          "id": "002lglBM0IsTtE",
+          "name": "California Dreamin'",
+          "artist": "The Mamas & The Papas",
+          "album": "If You Can Believe Your Eyes and Ears",
+          "year": 1965,
+          "mood": [
+            "bright",
+            "warm",
+            "nostalgic"
+          ],
+          "reason": "[需手动补充QQMusic songmid] 无论你在哪里，California Dreamin' 都能把你带到那个阳光充足的地方。"
+        },
+        {
+          "id": "003nfRr326ruLk",
+          "name": "If",
+          "artist": "Bread",
+          "album": "The Best of Bread",
+          "year": 1971,
+          "mood": [
+            "relaxed",
+            "warm",
+            "gentle"
+          ],
+          "reason": "午后的尾声，选一首温柔的歌来收尾。不急。下午还长。"
+        }
+      ]
+    },
+    {
+      "id": "train-once-again",
+      "title": "火车上的夜晚",
+      "description": "公路民谣特辑，适合夜晚独自上路、坐火车、开车时听。有方向感，但不急。",
+      "theme": "road / train journey folk",
+      "mood": [
+        "road",
+        "nostalgic",
+        "hazy",
+        "forward"
+      ],
+      "cover": "Night train window showing passing lights and dark countryside",
+      "script": "火车开动了。窗外是黑下来的田野，偶尔有灯火闪过。不知道目的地有多远，但这个夜晚，路上只有你和窗外的声音。今晚我们不上高速，只走小路。",
+      "songs": [
+        {
+          "id": "004aFaMa381OB3",
+          "name": "Train Songs",
+          "artist": "Nick Drake",
+          "album": "Pink Moon",
+          "year": 1972,
+          "mood": [
+            "road",
+            "intimate",
+            "hazy"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Nick Drake 的《Pink Moon》，是他最后的专辑。在火车上听 Nick Drake，像是窗外的一切都变慢了。"
+        },
+        {
+          "id": "003aS88X2u1UJW",
+          "name": "Both Sides Now",
+          "artist": "Joni Mitchell",
+          "album": "Clouds",
+          "year": 1969,
+          "mood": [
+            "road",
+            "reflective",
+            "folk"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Joni Mitchell 的经典，关于生活和云层的两面。火车穿过隧道的时候，特别适合。"
+        },
+        {
+          "id": "001aJ3EX2YVt8f",
+          "name": "The Sound of Silence",
+          "artist": "Simon & Garfunkel",
+          "album": "Wednesday Morning, 3 A.M.",
+          "year": 1964,
+          "mood": [
+            "road",
+            "nostalgic",
+            "hazy"
+          ],
+          "reason": "[需手动补充QQMusic songmid] 寂静之声。火车上最容易听到这首歌里的那列沉默的火车。"
+        },
+        {
+          "id": "003jWk323FCMiD",
+          "name": "Sailing",
+          "artist": "Christopher Cross",
+          "album": "Christopher Cross",
+          "year": 1980,
+          "mood": [
+            "road",
+            "dreamy",
+            "gentle"
+          ],
+          "reason": "[需手动补充QQMusic songmid] 虽然叫 Sailing，但它说的是一种方向感。不在海上，在路上。"
+        },
+        {
+          "id": "003nfRr326ruLk",
+          "name": "If",
+          "artist": "Bread",
+          "album": "The Best of Bread",
+          "year": 1971,
+          "mood": [
+            "road",
+            "nostalgic",
+            "gentle"
+          ],
+          "reason": "火车快到站了。最后这首歌，说的是 'If'——如果当初。如果当初选择了另一条路。不重要。今晚走的就是这条路。"
+        },
+        {
+          "id": "002GRmR23EdxU9",
+          "name": "Landslide",
+          "artist": "Fleetwood Mac",
+          "album": "Fleetwood Mac",
+          "year": 1975,
+          "mood": [
+            "road",
+            "reflective",
+            "bittersweet"
+          ],
+          "reason": "有人问 Stevie Nicks，Landslide 里唱的是什么？她说：时间和距离。今晚火车上，时间和距离，刚好都在。"
+        }
+      ]
+    },
+    {
+      "id": "hazy-days",
+      "title": "适合写作的背景音乐",
+      "description": "氛围民谣特辑，适合阅读、写作、专注工作时听。有留白，有画面感，不打扰思绪。",
+      "theme": "ambient folk / writing music",
+      "mood": [
+        "hazy",
+        "ambient",
+        "focused",
+        "warm"
+      ],
+      "cover": "Soft morning light through a window, a notebook and pen on a wooden desk",
+      "script": "写作需要一种特定的安静。不是完全的寂静——那太压迫了。而是一种有生命的安静，歌曲在里面呼吸，但不影响你。今天的歌单就是这样准备的。开始写吧。我在背景里。",
+      "songs": [
+        {
+          "id": "004aFaMa381OB3",
+          "name": "A Case of You",
+          "artist": "Joni Mitchell",
+          "album": "Blue",
+          "year": 1971,
+          "mood": [
+            "ambient",
+            "intimate",
+            "hazy"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Joni Mitchell 的蓝，是所有写作时刻最好的背景色。不打扰你的思绪，但让你的情绪有地方去。"
+        },
+        {
+          "id": "003aS88X2u1UJW",
+          "name": "Northern Lights",
+          "artist": "Novo Amor",
+          "album": "Anchor",
+          "year": 2014,
+          "mood": [
+            "ambient",
+            "folk",
+            "hazy"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Novo Amor 的声音有一种北方的冷，很适合写作时的氛围。不打扰，很温柔。"
+        },
+        {
+          "id": "001aJ3EX2YVt8f",
+          "name": "The Winter Friend",
+          "artist": "Frank Turner",
+          "album": "No Man's Land",
+          "year": 2019,
+          "mood": [
+            "ambient",
+            "warm",
+            "gentle"
+          ],
+          "reason": "[需手动补充QQMusic songmid] 不是最热门的歌，但它的节奏刚好适合作为背景。让它流过你的写作。"
+        },
+        {
+          "id": "003jWk323FCMiD",
+          "name": "Sunny",
+          "artist": "Bobby Hebb",
+          "album": "Sunny",
+          "year": 1966,
+          "mood": [
+            "ambient",
+            "warm",
+            "gentle"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Sunny。这首歌不需要你多想。它只是一道阳光，刚好落在纸上。"
+        },
+        {
+          "id": "002GRmR23EdxU9",
+          "name": "Storms",
+          "artist": "Passenger",
+          "album": "All the Little Lights",
+          "year": 2012,
+          "mood": [
+            "ambient",
+            "folk",
+            "hazy"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Mike Rosenberg 的声音很轻，像一个人坐在咖啡馆角落唱着。写作时最适合的背景。"
+        },
+        {
+          "id": "003nfRr326ruLk",
+          "name": "If",
+          "artist": "Bread",
+          "album": "The Best of Bread",
+          "year": 1971,
+          "mood": [
+            "ambient",
+            "gentle",
+            "warm"
+          ],
+          "reason": "写作的尾声。Bread 的声音不抢注意力，但会在某些词上轻轻抓住你。像一个老朋友坐在旁边，不需要说话，但你感觉得到他。"
+        },
+        {
+          "id": "004aFaMa381OB3",
+          "name": "I Don't Know Why I Do",
+          "artist": "Norah Jones",
+          "album": "Come Away with Me",
+          "year": 2002,
+          "mood": [
+            "ambient",
+            "warm",
+            "gentle"
+          ],
+          "reason": "[需手动补充QQMusic songmid] Norah Jones 的声音像一个老房间。写作完了之后，安静地坐着听一会儿。"
+        },
+        {
+          "id": "001aJ3EX2YVt8f",
+          "name": "Heathens",
+          "artist": "Tyler Bates",
+          "album": "Suicide Squad OST",
+          "year": 2016,
+          "mood": [
+            "ambient",
+            "hazy",
+            "focused"
+          ],
+          "reason": "[需手动补充QQMusic songmid] 作为今天的最后一首。它的旋律有一种安静的包容感，像在说：写完了，你做得很好。"
+        }
+      ]
+    }
+  ],
+  "favorites": [
+    {
+      "id": "003nfRr326ruLk",
+      "name": "If",
+      "artist": "Bread"
+    },
+    {
+      "id": "004aFaMa381OB3",
+      "name": "Dance Me to the End of Love",
+      "artist": "Leonard Cohen"
+    },
+    {
+      "id": "002GRmR23EdxU9",
+      "name": "Landslide",
+      "artist": "Fleetwood Mac"
+    }
+  ],
+  "history": []
+}

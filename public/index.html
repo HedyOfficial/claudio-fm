@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claudio FM — AI Private Radio</title>
+<meta name="description" content="AI Personal Radio · Your nightly companion">
+<meta name="theme-color" content="#0a0a0f">
+<link rel="manifest" href="/manifest.json">
+
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg-grid: #0d0d14;
+    --card-bg: rgba(13, 13, 20, 0.85);
+    --text: #e8e8ec;
+    --text-dim: #5a5a6e;
+    --text-muted: #3a3a4a;
+    --accent: #4ade80;
+    --accent-dim: rgba(74, 222, 128, 0.15);
+    --border: rgba(255, 255, 255, 0.05);
+    --radius: 8px;
+    --font-mono: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  
+  html, body {
+    height: 100%;
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+  }
+
+  /* Mobile-first container */
+  .app-container {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    height: 100vh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 1;
+    background: var(--bg);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+  }
+
+  @media (max-width: 430px) {
+    .app-container {
+      max-width: 100%;
+    }
+  }
+
+  /* Dot Matrix Background */
+  .matrix-bg {
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 12px 12px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .matrix-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(74, 222, 128, 0.03) 0%, transparent 50%);
+  }
+
+  .matrix-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 100%, rgba(139, 92, 246, 0.02) 0%, transparent 50%);
+  }
+
+
+
+  /* Header */
+  .header-bar {
+    flex: 0 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(10, 10, 15, 0.95) 0%, transparent 100%);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #000;
+    box-shadow: 0 0 12px rgba(74, 222, 128, 0.3);
+  }
+
+  .logo-text {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--text);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-header {
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+  }
+
+  .btn-header:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+  }
+
+  .btn-header.active {
+    background: rgba(74, 222, 128, 0.15);
+    color: var(--accent);
+  }
+
+  /* Time Anchor Section */
+  .time-section {
+    flex: 0 0 auto;
+    padding: 24px 20px 20px;
+    text-align: center;
+    background: linear-gradient(180deg, rgba(10, 10, 15, 0.4) 0%, rgba(13, 13, 20, 0.2) 100%);
+  }
+
+  .digital-clock {
+    font-family: var(--font-mono);
+    font-size: clamp(48px, 14vw, 72px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    text-shadow: 0 0 60px rgba(74, 222, 128, 0.08);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    line-height: 0.9;
+  }
+
+  .clock-dot {
+    animation: blink 1s ease-in-out infinite;
+    display: inline-block;
+    margin-top: -2px;
+  }
+
+  @keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0.25; }
+  }
+
+  .date-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+  }
+
+  .on-air {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .air-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.5);
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* Player Section */
+  .player-section {
+    flex: 0 0 auto;
+    padding: 16px 20px;
+    background: rgba(13, 13, 20, 0.5);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .player-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Waveform Visualizer */
+  .waveform-container {
+    flex: 0 0 64px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 28px;
+    padding: 0 2px;
+  }
+
+  .wave-bar {
+    width: 3px;
+    background: var(--accent);
+    border-radius: 2px;
+    animation: wave 0.6s ease-in-out infinite;
+    box-shadow: 0 0 6px rgba(74, 222, 128, 0.4);
+  }
+
+  .wave-bar:nth-child(1) { height: 8px; animation-delay: 0s; }
+  .wave-bar:nth-child(2) { height: 14px; animation-delay: 0.075s; }
+  .wave-bar:nth-child(3) { height: 10px; animation-delay: 0.15s; }
+  .wave-bar:nth-child(4) { height: 18px; animation-delay: 0.225s; }
+  .wave-bar:nth-child(5) { height: 8px; animation-delay: 0.3s; }
+  .wave-bar:nth-child(6) { height: 12px; animation-delay: 0.375s; }
+  .wave-bar:nth-child(7) { height: 16px; animation-delay: 0.45s; }
+  .wave-bar:nth-child(8) { height: 6px; animation-delay: 0.525s; }
+
+  @keyframes wave {
+    0%, 100% { transform: scaleY(1); opacity: 0.8; }
+    50% { transform: scaleY(1.6); opacity: 1; }
+  }
+
+  .playing-label {
+    font-size: 8px;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    font-family: var(--font-mono);
+  }
+
+  /* Track Info */
+  .track-info {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .track-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.02em;
+  }
+
+  .track-artist {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Control Buttons - Hardware Style */
+  .control-buttons {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-control {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    position: relative;
+    padding: 0;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-control::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    pointer-events: none;
+  }
+
+  .btn-control::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.08) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .btn-control:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text);
+    transform: scale(1.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .btn-control:active {
+    transform: scale(0.95);
+  }
+
+  .btn-control.active {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .btn-control.active:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .btn-control#btn-fav.active {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.15);
+  }
+
+  .btn-control#btn-fav.active:hover {
+    background: rgba(239, 68, 68, 0.25);
+  }
+
+  .btn-control svg {
+    width: 10px;
+    height: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .btn-control.play {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--accent) 0%, #22c55e 100%);
+    border-color: var(--accent);
+    color: #000;
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.4);
+    padding: 0;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-control.play::before {
+    border-color: rgba(0, 0, 0, 0.15);
+  }
+
+  .btn-control.play::after {
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 50%);
+  }
+
+  .btn-control.play svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .btn-control.play:hover {
+    box-shadow: 0 0 28px rgba(74, 222, 128, 0.5);
+    transform: scale(1.05);
+  }
+
+  /* Function Buttons */
+  .function-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-function {
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: none;
+    border: none;
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .btn-function:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .btn-function.active {
+    color: var(--accent);
+  }
+
+  /* Volume Control */
+  .volume-control {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 4px;
+  }
+
+  .vol-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    width: 24px;
+  }
+
+  .vol-slider {
+    width: 60px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .vol-slider:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .vol-slider:hover .vol-thumb {
+    opacity: 1;
+  }
+
+  .vol-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    width: 70%;
+    transition: width 0.1s;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.3);
+  }
+
+  .vol-thumb {
+    position: absolute;
+    top: 50%;
+    left: 70%;
+    transform: translate(-50%, -50%);
+    width: 10px;
+    height: 10px;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.2s, transform 0.2s;
+    box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+  }
+
+  .vol-slider:hover .vol-thumb {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+
+  /* Progress Bar */
+  .progress-bar-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .time-text {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    min-width: 32px;
+    text-align: center;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    width: 30%;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.3);
+  }
+
+  .progress-thumb {
+    width: 10px;
+    height: 10px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    right: -5px;
+    top: 50%;
+    transform: translateY(-50%);
+    box-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .progress-bar:hover .progress-thumb {
+    opacity: 1;
+  }
+
+  /* Chat Section */
+  .chat-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 16px 20px;
+  }
+
+  .queue-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    background: rgba(13, 13, 20, 0.5);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .queue-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+  }
+
+  .queue-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 6px rgba(74, 222, 128, 0.6);
+  }
+
+  .queue-count {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+
+  /* Chat Messages */
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 4px;
+  }
+
+  .chat-messages::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .chat-messages::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .chat-messages::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 2px;
+  }
+
+  .chat-messages::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  /* System Message */
+  .system-message {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-muted);
+    padding: 8px 16px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.05em;
+  }
+
+  /* Lyrics Container */
+  .lyrics-container {
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 16px 20px;
+    background: rgba(13, 13, 20, 0.3);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    scroll-behavior: smooth;
+  }
+
+  .lyrics-title {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    font-family: var(--font-mono);
+    text-align: center;
+  }
+
+  .lyric-line {
+    padding: 6px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+    text-align: center;
+    transition: all 0.3s ease;
+    line-height: 1.6;
+  }
+
+  .lyric-line.active {
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 500;
+    text-shadow: 0 0 20px rgba(74, 222, 128, 0.3);
+  }
+
+  /* Chat Bubble */
+  .chat-bubble {
+    max-width: 75%;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    animation: fadeIn 0.35s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .chat-bubble.bot {
+    background: rgba(13, 13, 20, 0.85);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-top-left-radius: 4px;
+    align-self: flex-start;
+  }
+
+  .chat-bubble.user {
+    background: rgba(74, 222, 128, 0.12);
+    color: var(--accent);
+    border-top-right-radius: 4px;
+    align-self: flex-end;
+    border: 1px solid rgba(74, 222, 128, 0.2);
+  }
+
+  .chat-avatar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .avatar {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #000;
+    box-shadow: 0 0 8px rgba(74, 222, 128, 0.3);
+  }
+
+  .avatar-name {
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    font-family: var(--font-mono);
+  }
+
+  .live-badge {
+    font-size: 7px;
+    color: var(--accent);
+    background: rgba(74, 222, 128, 0.15);
+    padding: 2px 5px;
+    border-radius: 8px;
+    letter-spacing: 0.05em;
+    font-family: var(--font-mono);
+  }
+
+  /* Chat Input */
+  .chat-input-container {
+    flex: 0 0 auto;
+    padding: 12px 20px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    background: rgba(13, 13, 20, 0.8);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border-top: 1px solid var(--border);
+  }
+
+  .chat-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(10, 10, 15, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px;
+    transition: all 0.2s;
+  }
+
+  .chat-input-row:focus-within {
+    border-color: rgba(74, 222, 128, 0.3);
+    box-shadow: 0 0 15px rgba(74, 222, 128, 0.06);
+  }
+
+  .chat-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
+
+  .chat-input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .btn-mic, .btn-send {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    padding: 0;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .btn-mic:hover, .btn-send:hover:not(.btn-send) {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+  }
+
+  @media (max-width: 640px) {
+    .btn-mic, .btn-send {
+      width: 48px;
+      height: 48px;
+      min-width: 48px;
+      min-height: 48px;
+    }
+  }
+
+  .btn-mic svg, .btn-send svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  @media (max-width: 430px) {
+    .btn-control {
+      width: 36px;
+      height: 36px;
+    }
+
+    .btn-control.play {
+      width: 48px;
+      height: 48px;
+    }
+
+    .btn-control svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .btn-control.play svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .btn-function {
+      font-size: 10px;
+      padding: 6px 8px;
+    }
+
+    .vol-slider {
+      width: 70px;
+    }
+
+    .digital-clock {
+      font-size: clamp(56px, 16vw, 80px);
+    }
+  }
+
+  .btn-send {
+    background: linear-gradient(135deg, var(--accent) 0%, #22c55e 100%);
+    color: #000;
+    box-shadow: 0 0 15px rgba(74, 222, 128, 0.3);
+  }
+
+  .btn-send:hover {
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.4);
+    transform: scale(1.05);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: rgba(20, 20, 24, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 24px;
+    font-size: 12px;
+    color: var(--text);
+    z-index: 100;
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
+    max-width: calc(100vw - 40px);
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .toast.visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Loading Spinner */
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 10, 15, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+
+  .loading-overlay.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    box-shadow: 0 0 20px rgba(74, 222, 128, 0.2);
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .player-bar {
+      gap: 12px;
+    }
+    
+    .waveform-container {
+      flex: 0 0 72px;
+    }
+    
+    .track-info {
+      flex: 1;
+    }
+    
+    .control-buttons {
+      gap: 6px;
+    }
+    
+    .btn-control {
+      width: 28px;
+      height: 28px;
+    }
+    
+    .btn-control.play {
+      width: 38px;
+      height: 38px;
+    }
+    
+    .function-buttons {
+      gap: 10px;
+    }
+    
+    .volume-control {
+      display: none;
+    }
+    
+    .digital-clock {
+      font-size: clamp(56px, 16vw, 100px);
+    }
+  }
+
+  #audio-player { display: none; }
+</style>
+</head>
+<body>
+<div class="matrix-bg"></div>
+
+<div class="app-container">
+  <!-- Header Bar -->
+  <header class="header-bar">
+    <div class="header-left">
+      <div class="logo">C</div>
+      <span class="logo-text">CLAUDIO</span>
+    </div>
+    <div class="header-right">
+      <button class="btn-header">LOGIN</button>
+      <button class="btn-header active">DARK</button>
+      <button class="btn-header">LIGHT</button>
+    </div>
+  </header>
+
+  <!-- Time Anchor Section -->
+  <section class="time-section">
+    <div class="digital-clock">
+      <span id="time-hours">21</span>
+      <span class="clock-dot">:</span>
+      <span id="time-minutes">11</span>
+    </div>
+    <div class="date-row">
+      <span id="day-name">Monday</span>
+      <span id="date">20 APR 2026</span>
+      <span class="on-air">
+        <span class="air-dot"></span>
+        ON AIR
+      </span>
+    </div>
+  </section>
+
+  <!-- Player Section -->
+  <section class="player-section">
+    <div class="player-bar">
+      <div class="waveform-container">
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+        <div class="wave-bar"></div>
+      </div>
+      <div class="track-info">
+        <div class="playing-label">Playing</div>
+        <div class="track-title" id="track-title">If - Bread</div>
+        <div class="track-artist" id="track-artist">Bread</div>
+      </div>
+      <div class="control-buttons">
+        <button class="btn-control" id="btn-skip-back" title="上一曲">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+          </svg>
+        </button>
+        <button class="btn-control play" id="btn-play" title="播放/暂停">
+          <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" style="display:none">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+          </svg>
+        </button>
+        <button class="btn-control" id="btn-skip-forward" title="下一曲">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/>
+          </svg>
+        </button>
+        <button class="btn-control" id="btn-fav" title="喜欢" data-liked="false">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </button>
+        <button class="btn-control" id="btn-repeat" title="播放模式: 顺序播放">
+          <!-- 顺序播放 -->
+          <svg id="icon-repeat-normal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="6" y1="12" x2="18" y2="12"/>
+            <line x1="6" y1="18" x2="18" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="6"/>
+          </svg>
+          <!-- 列表循环 -->
+          <svg id="icon-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8m0 0l3 3m-3-3l3-3"/>
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16m0 0l-3-3m3 3l-3 3"/>
+          </svg>
+          <!-- 单曲循环 -->
+          <svg id="icon-repeat-one" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8m0 0l3 3m-3-3l3-3"/>
+            <path d="M13 17h-2"/>
+            <path d="M12 7v10"/>
+          </svg>
+          <!-- 随机播放 -->
+          <svg id="icon-shuffle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+            <path d="M16 3h5v5"/>
+            <path d="M4 20 21 3"/>
+            <path d="M21 16v5h-5"/>
+            <path d="M15 15l6 6"/>
+            <path d="M4 4l5 5"/>
+          </svg>
+        </button>
+      </div>
+      <div class="volume-control">
+        <span class="vol-label">VOL</span>
+        <div class="vol-slider" id="vol-slider">
+          <div class="vol-fill" id="vol-fill"></div>
+          <div class="vol-thumb" id="vol-thumb"></div>
+        </div>
+      </div>
+    </div>
+    <div class="progress-bar-container">
+      <span class="time-text" id="time-current">0:31</span>
+      <div class="progress-bar" id="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+        <div class="progress-thumb" id="progress-thumb"></div>
+      </div>
+      <span class="time-text" id="time-total">2:38</span>
+    </div>
+  </section>
+
+  <!-- Chat Section -->
+  <section class="chat-section">
+    <div class="queue-header">
+      <div class="queue-title">
+        <span class="queue-dot"></span>
+        QUEUE
+      </div>
+      <span class="queue-count" id="queue-count">0 TRACKS</span>
+    </div>
+    
+    <!-- Lyrics Container -->
+    <div class="lyrics-container" id="lyrics-container" style="display: none;">
+      <div class="lyrics-title">LYRICS</div>
+    </div>
+    
+    <div class="chat-messages" id="chat-messages">
+      <div class="system-message">Connected to Claudio server</div>
+      
+      <div class="chat-bubble bot">
+        <div class="chat-avatar">
+          <div class="avatar">C</div>
+          <span class="avatar-name">CLAUDIO</span>
+          <span class="live-badge">LIVE</span>
+        </div>
+        This is Claudio. It's late on a Monday, and here's a song that moves with your breath. Back in 1971, David Gates picked up a nylon-string guitar and let every line end in a whisper — you'll feel yourself lift off the ground a little. This one's called <em>If</em>. After a long day with Claude Code, just breathe.
+      </div>
+    </div>
+  </section>
+
+  <!-- Chat Input -->
+  <div class="chat-input-container">
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chat-input" placeholder="Say something to the DJ...">
+      <button class="btn-mic" id="btn-mic" title="Voice Input">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 14c1.66 0 2.99-1.34 2.99-3S13.66 8 12 8 9 9.34 9 11s1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11 9.24 6.9 12 6.9s5.3 2.1 5.3 5.1zm0-2c0-2.49-2.01-4.5-4.5-4.5S8.3 6.51 8.3 9s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5z"/>
+        </svg>
+      </button>
+      <button class="btn-send" id="btn-send" title="Send">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner"></div>
+  </div>
+</div>
+
+<audio id="audio-player"></audio>
+<script type="module" src="/js/ws-client.js"></script>
+<script type="module" src="/js/player.js"></script>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claudio FM — AI 私人电台</title>
+<meta name="description" content="Claudio FM — AI DJ 电台实验。Claudio 作为 AI DJ 串联并控制音乐。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Doto:wght@400;600&family=Space+Grotesk:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+    background: #111;
+    color: #111;
+  }
+  * { box-sizing: border-box; }
+
+  /* Stage + fluid gradient background */
+  .stage {
+    position: fixed; inset: 0;
+    display: grid; place-items: center;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 50%, #11121a 0%, #0a0a10 70%, #07070b 100%);
+  }
+
+  .fluid {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(142px) saturate(1.1);
+    opacity: 0.7;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    will-change: transform, filter;
+  }
+  .fluid.blue {
+    width: 70vmin; height: 70vmin;
+    left: 50%; top: 50%;
+    margin-left: -35vmin; margin-top: -35vmin;
+    background: radial-gradient(circle at 40% 40%,
+      oklch(0.62 0.17 256) 0%,
+      oklch(0.48 0.18 259) 40%,
+      oklch(0.30 0.12 261 / 0) 72%);
+    animation: flow-blue 26s cubic-bezier(.45,.05,.55,.95) infinite;
+  }
+  .fluid.violet {
+    width: 66vmin; height: 66vmin;
+    left: 50%; top: 50%;
+    margin-left: -33vmin; margin-top: -33vmin;
+    background: radial-gradient(circle at 50% 50%,
+      oklch(0.58 0.19 330) 0%,
+      oklch(0.42 0.20 325) 42%,
+      oklch(0.28 0.14 320 / 0) 72%);
+    animation: flow-violet 34s cubic-bezier(.45,.05,.55,.95) infinite;
+  }
+  .fluid.accent {
+    width: 42vmin; height: 42vmin;
+    left: 50%; top: 50%;
+    margin-left: -21vmin; margin-top: -21vmin;
+    opacity: 0.55;
+    filter: blur(114px) saturate(1.1);
+    background: radial-gradient(circle at 50% 50%,
+      oklch(0.70 0.18 293) 0%,
+      oklch(0.50 0.18 288) 45%,
+      oklch(0.30 0.12 283 / 0) 72%);
+    animation: flow-accent 42s cubic-bezier(.45,.05,.55,.95) infinite;
+  }
+
+  @keyframes flow-blue {
+    0%   { transform: translate(-22vmin, -14vmin) scale(1.00) rotate(0deg); }
+    20%  { transform: translate(  8vmin, -22vmin) scale(1.10) rotate(40deg); }
+    40%  { transform: translate( 24vmin,  -4vmin) scale(0.95) rotate(80deg); }
+    60%  { transform: translate( 14vmin,  18vmin) scale(1.12) rotate(120deg); }
+    80%  { transform: translate(-10vmin,  12vmin) scale(0.98) rotate(160deg); }
+    100% { transform: translate(-22vmin, -14vmin) scale(1.00) rotate(360deg); }
+  }
+  @keyframes flow-violet {
+    0%   { transform: translate( 20vmin,  16vmin) scale(1.05) rotate(0deg); }
+    20%  { transform: translate(-12vmin,  22vmin) scale(0.94) rotate(-40deg); }
+    40%  { transform: translate(-26vmin,   2vmin) scale(1.14) rotate(-80deg); }
+    60%  { transform: translate(-10vmin, -18vmin) scale(0.92) rotate(-120deg); }
+    80%  { transform: translate( 12vmin, -12vmin) scale(1.08) rotate(-160deg); }
+    100% { transform: translate( 20vmin,  16vmin) scale(1.05) rotate(-360deg); }
+  }
+  @keyframes flow-accent {
+    0%   { transform: translate(  2vmin,  -4vmin) scale(1.00); }
+    25%  { transform: translate(-18vmin,   6vmin) scale(1.15); }
+    50%  { transform: translate(  6vmin,  18vmin) scale(0.88); }
+    75%  { transform: translate( 20vmin,  -8vmin) scale(1.10); }
+    100% { transform: translate(  2vmin,  -4vmin) scale(1.00); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fluid { animation-duration: 180s !important; }
+  }
+
+  .bg-grain {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(ellipse at 50% 55%, rgba(0,0,0,0) 0%, rgba(0,0,0,0.15) 80%, rgba(0,0,0,0.35) 100%);
+    pointer-events: none;
+  }
+  .bg-noise {
+    position: absolute; inset: 0;
+    opacity: 0.05;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: overlay;
+  }
+
+  /* Card */
+  .card {
+    position: relative;
+    width: 440px;
+    max-width: calc(100vw - 48px);
+    height: min(780px, calc(100vh - 48px));
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow:
+      0 40px 80px -20px rgba(0,0,0,0.5),
+      0 10px 24px -8px rgba(0,0,0,0.3),
+      0 0 0 1px rgba(255,255,255,0.06);
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+  }
+
+  /* Header */
+  .header {
+    position: relative;
+    flex: 0 0 auto;
+    height: 232px;
+    background: linear-gradient(180deg, #0c0c0e 0%, #16161a 100%);
+    color: #fff;
+    padding: 22px 24px 0;
+    border-radius: 28px 28px 0 0;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 130px;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.09) 1px, transparent 1px);
+    background-size: 16px 16px;
+    pointer-events: none;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 55%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 55%, transparent 100%);
+  }
+  .header-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    position: relative; z-index: 2;
+  }
+  .header-name {
+    font-family: 'Doto', 'Space Mono', monospace;
+    font-size: 32px; font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: #fff;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .header-avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.18);
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #6c63ff, #4834d4);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #fff; font-weight: 600;
+  }
+  .header-status {
+    font-size: 13px; font-weight: 400;
+    color: #29ffb8;
+    margin-top: 4px;
+    padding-left: 38px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot-live {
+    width: 6px; height: 6px; border-radius: 999px;
+    background: #29ffb8;
+    box-shadow: 0 0 6px rgba(41,255,184,0.6);
+    animation: pulse 1.2s ease-in-out infinite;
+    opacity: 0.9;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+  .header-time {
+    font-size: 15px; font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: rgba(255,255,255,0.95);
+  }
+  .wave-wrap {
+    position: absolute;
+    left: 0; right: 0; bottom: -2px;
+    height: 170px;
+    z-index: 1;
+    pointer-events: none;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 30%, #000 100%);
+  }
+  .wave-wrap canvas {
+    width: 100%; height: 100%; display: block;
+  }
+
+  /* Body */
+  .body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 28px 28px 0 0;
+    margin-top: -18px;
+    position: relative;
+    z-index: 3;
+    overflow: hidden;
+  }
+  .meta {
+    padding: 24px 28px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .meta-name {
+    font-size: 30px; font-weight: 600;
+    line-height: 1.08; letter-spacing: -0.02em;
+    color: #111;
+  }
+  .meta-sub {
+    font-size: 12px; font-weight: 400;
+    color: #8a8a90;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .meta-source {
+    font-size: 11px; font-weight: 500;
+    color: #a8a8af;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+  .meta-source:hover { color: #4a4a52; }
+  .meta-source svg { flex-shrink: 0; }
+
+  /* Mini player */
+  .mini-player {
+    display: flex; align-items: center; gap: 10px;
+    margin-top: 10px;
+  }
+  .mp-btn {
+    flex: 0 0 auto;
+    width: 22px; height: 22px;
+    border-radius: 999px;
+    background: #111;
+    border: none;
+    color: #fff;
+    display: grid; place-items: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.12s ease;
+  }
+  .mp-btn:hover { transform: scale(1.06); }
+  .mp-btn:active { transform: scale(0.94); }
+  .mp-line {
+    flex: 1 1 auto;
+    height: 2px;
+    background: #e5e5e4;
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .mp-fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 0%;
+    background: #111;
+    border-radius: 999px;
+  }
+  .mp-time {
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    color: #8a8a90;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+  }
+
+  /* Transcript */
+  .transcript-wrap {
+    flex: 1 1 auto;
+    margin: 0 16px;
+    background:
+      radial-gradient(circle, rgba(0,0,0,0.08) 0.5px, transparent 0.5px) 0 0/12px 12px,
+      #f3f3f1;
+    border-radius: 18px;
+    overflow: hidden;
+    position: relative;
+    min-height: 0;
+  }
+  .transcript-scroll {
+    height: 100%;
+    overflow-y: auto;
+    padding: 20px 20px 40px;
+    scroll-behavior: smooth;
+  }
+  .transcript-scroll::-webkit-scrollbar { width: 0; }
+  .transcript-fade {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 40px;
+    background: linear-gradient(180deg, rgba(243,243,241,0) 0%, rgba(243,243,241,1) 100%);
+    pointer-events: none;
+  }
+
+  .turn { margin-bottom: 18px; transition: opacity 0.3s ease; }
+  .turn.pending { opacity: 0.35; }
+  .turn-head {
+    font-size: 11.5px; font-weight: 400;
+    color: #8a8a90;
+    letter-spacing: 0.01em;
+    margin-bottom: 4px;
+  }
+  .turn-head .who { color: #6a6a70; }
+  .turn.active .turn-head { color: #111; }
+  .turn.active .turn-head .who { color: #111; }
+  .turn-body {
+    font-size: 16px;
+    line-height: 1.42;
+    color: #111;
+    letter-spacing: -0.005em;
+    text-wrap: pretty;
+  }
+
+  .word { transition: color 0.15s ease, background 0.15s ease, box-shadow 0.2s ease; }
+  .word.said { color: #111; }
+  .word.current {
+    color: #0f3a2a;
+    background: rgba(41,255,184,0.28);
+    box-shadow: 0 0 0 1px rgba(41,255,184,0.35), 0 0 10px rgba(41,255,184,0.25);
+    border-radius: 4px;
+    padding: 0 2px; margin: 0 -2px;
+  }
+  .word.future { color: #b5b5ba; }
+
+  /* Player */
+  .player {
+    flex: 0 0 auto;
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px 18px;
+    background: #fff;
+  }
+  .player-time {
+    font-size: 13px; font-weight: 500;
+    color: #111;
+    font-variant-numeric: tabular-nums;
+    min-width: 34px;
+  }
+  .player-bars {
+    flex: 1 1 auto;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    cursor: pointer;
+    position: relative;
+    touch-action: none;
+  }
+  .player-bar {
+    flex: 1 1 auto;
+    background: #cfcfd1;
+    border-radius: 999px;
+    transition: background 0.12s ease;
+    pointer-events: none;
+  }
+  .player-bar.played { background: #111; }
+  .play-btn {
+    flex: 0 0 auto;
+    width: 36px; height: 36px;
+    border-radius: 999px;
+    background: #111;
+    border: none;
+    color: #fff;
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.12s ease;
+    padding: 0;
+  }
+  .play-btn:hover { transform: scale(1.04); }
+  .play-btn:active { transform: scale(0.96); }
+
+  /* Tweaks panel */
+  .tweaks-toggle {
+    position: fixed;
+    right: 16px; bottom: 16px;
+    width: 40px; height: 40px;
+    border-radius: 999px;
+    background: rgba(20,20,22,0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.8);
+    display: grid; place-items: center;
+    cursor: pointer;
+    z-index: 1001;
+    transition: transform 0.15s ease, background 0.15s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.35);
+  }
+  .tweaks-toggle:hover { transform: scale(1.05); background: rgba(30,30,34,0.9); }
+  .tweaks-toggle svg { width: 18px; height: 18px; }
+
+  .tweaks {
+    position: fixed;
+    right: 16px; bottom: 68px;
+    width: 280px;
+    background: rgba(20,20,22,0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 14px 16px;
+    color: #fff;
+    font-size: 13px;
+    z-index: 1000;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    display: none;
+  }
+  .tweaks.visible { display: block; }
+  .tweaks h3 {
+    font-size: 12px; font-weight: 600; margin: 0 0 10px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+  }
+  .tweak-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .tweak-row:last-child { margin-bottom: 0; }
+  .tweak-row label {
+    font-size: 12px; color: rgba(255,255,255,0.7);
+    display: flex; justify-content: space-between;
+  }
+  .tweak-row input[type="range"] { width: 100%; accent-color: #fff; }
+  .swatches { display: flex; gap: 8px; }
+  .swatch {
+    width: 28px; height: 28px; border-radius: 8px; cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.12s ease;
+  }
+  .swatch:hover { transform: scale(1.08); }
+  .swatch.active { border-color: rgba(255,255,255,0.9); }
+
+  /* Top nav */
+  .topnav {
+    position: fixed;
+    top: 24px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 44px;
+    z-index: 50;
+    pointer-events: none;
+  }
+  .topnav-link {
+    pointer-events: auto;
+    font-family: 'Space Grotesk', 'Inter', -apple-system, sans-serif;
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    padding: 6px 4px;
+    transition: color 0.18s ease;
+  }
+  .topnav-link:hover { color: rgba(255, 255, 255, 1); }
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Top navigation">
+  <a href="/" class="topnav-link">HOME</a>
+  <a href="https://www.xiaohongshu.com/user/profile/647a2ed8000000001c028038" target="_blank" rel="noopener" class="topnav-link">XHS</a>
+  <a id="topnavMusic" href="#" target="_blank" rel="noopener" class="topnav-link">MUSIC</a>
+</nav>
+<div class="stage">
+  <div class="fluid blue"></div>
+  <div class="fluid violet"></div>
+  <div class="fluid accent"></div>
+  <div class="bg-grain"></div>
+  <div class="bg-noise"></div>
+
+  <div class="card">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <div class="header-name">
+            <div class="header-avatar">C</div>
+            Claudio
+          </div>
+          <div class="header-status">
+            <span class="dot-live" id="dotLive"></span>
+            <span id="headerStatus">Speaking…</span>
+          </div>
+        </div>
+        <div class="header-time" id="headerTime">0:00</div>
+      </div>
+      <div class="wave-wrap">
+        <canvas id="waveCanvas"></canvas>
+      </div>
+    </div>
+
+    <div class="body">
+      <div class="meta">
+        <div class="meta-name" id="metaName">mmguo&rsquo;s<br>Pilot Episode</div>
+        <div class="meta-sub" id="metaSub">If — Bread</div>
+        <div class="mini-player">
+          <button class="mp-btn" id="mpBtn" aria-label="Play song">
+            <svg id="mpIconPlay" width="9" height="9" viewBox="0 0 14 14" fill="none">
+              <path d="M3.5 2.2 L11.5 7 L3.5 11.8 Z" fill="currentColor"/>
+            </svg>
+            <svg id="mpIconPause" width="9" height="9" viewBox="0 0 14 14" fill="none" style="display:none">
+              <rect x="3" y="2" width="2.5" height="10" rx="0.8" fill="currentColor"/>
+              <rect x="8.5" y="2" width="2.5" height="10" rx="0.8" fill="currentColor"/>
+            </svg>
+          </button>
+          <div class="mp-line" id="mpLine"><div class="mp-fill" id="mpFill"></div></div>
+          <div class="mp-time" id="mpTime">0:00 / 0:30</div>
+        </div>
+      </div>
+
+      <div class="transcript-wrap">
+        <div class="transcript-scroll" id="transcriptScroll"></div>
+        <div class="transcript-fade"></div>
+      </div>
+
+      <div class="player">
+        <div class="player-time" id="playerTime">0:00</div>
+        <div class="player-bars" id="scrubber"></div>
+        <button class="play-btn" id="playBtn" aria-label="Pause">
+          <svg id="iconPause" width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <rect x="3" y="2" width="2.5" height="10" rx="0.8" fill="currentColor"/>
+            <rect x="8.5" y="2" width="2.5" height="10" rx="0.8" fill="currentColor"/>
+          </svg>
+          <svg id="iconPlay" width="14" height="14" viewBox="0 0 14 14" fill="none" style="display:none">
+            <path d="M3.5 2.2 L11.5 7 L3.5 11.8 Z" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="tweaks-toggle" id="tweaksToggle" aria-label="Toggle tweaks">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </svg>
+</button>
+
+<div class="tweaks" id="tweaks">
+  <h3>Tweaks</h3>
+  <div class="tweak-row">
+    <label>Header tone</label>
+    <div class="swatches" id="swatches"></div>
+  </div>
+  <div class="tweak-row">
+    <label>Blue hue <span id="lblBlueHue">256°</span></label>
+    <input type="range" id="inBlueHue" min="180" max="320" value="256">
+  </div>
+  <div class="tweak-row">
+    <label>Violet hue <span id="lblVioletHue">330°</span></label>
+    <input type="range" id="inVioletHue" min="240" max="360" value="330">
+  </div>
+  <div class="tweak-row">
+    <label>Blur <span id="lblBlur">71px</span></label>
+    <input type="range" id="inBlur" min="10" max="140" value="71">
+  </div>
+  <div class="tweak-row">
+    <label>Wave intensity <span id="lblWaveIntensity">1.0</span></label>
+    <input type="range" id="inWaveIntensity" min="0.1" max="2.0" step="0.1" value="1.0">
+  </div>
+  <div class="tweak-row">
+    <label>Bed volume <span id="lblBedVolume">0.28</span></label>
+    <input type="range" id="inBedVolume" min="0" max="1.0" step="0.05" value="0.28">
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------- Demo Audio Config ----------
+  // 使用公开音频URL测试（无需TTS的静态演示版）
+  // Intro audio: 使用一个短小的公开音频作为演示
+  const INTRO_SRC = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+  const TOTAL = 360; // demo总时长（秒）
+
+  // Song bed — 通过服务器代理获取 QQMusic 音频流（优先完整歌曲，fallback iTunes 30秒预览）
+  // Bread — If (1971) - Pilot Episode 开场曲
+  const PILOT_SONG_ID = '003nfRr326ruLk';
+
+  const tweaks = {
+    accentHeader: '#0c0c0e',
+    blueHue: 256,
+    violetHue: 330,
+    blur: 90,
+    waveIntensity: 1.0,
+    waveSpeed: 1.0,
+    bedVolume: 0.28,
+  };
+
+  const mmss = s => {
+    s = Math.max(0, Math.floor(s));
+    return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  };
+
+  // ---------- Demo transcript data ----------
+  const RAW_TURNS = [
+    { who: 'Claudio', start:  0.0, text: "Welcome to Claudio FM, your personal AI radio station." },
+    { who: 'Claudio', start:  4.5, text: "I'm Claudio, your AI DJ, and I'll be guiding you through today's musical journey." },
+    { who: 'Claudio', start:  9.2, text: "It's a quiet Monday evening, and I've curated something special for you." },
+    { who: 'Claudio', start: 14.0, text: "Let me set the mood with some smooth tunes." },
+    { who: 'Claudio', start: 17.5, text: "This is If by Bread, a timeless classic from 1971." },
+    { who: 'Claudio', start: 21.0, text: "David Gates wrote this beautiful melody that touches the heart." },
+    { who: 'Claudio', start: 25.5, text: "Close your eyes and let the music wash over you." },
+    { who: 'Claudio', start: 29.0, text: "The gentle guitar strings carry emotions words cannot express." },
+    { who: 'Claudio', start: 33.0, text: "Thank you for listening to Claudio FM today." },
+    { who: 'Claudio', start: 37.0, text: "Stay tuned for more musical discoveries, whenever you need them." },
+  ];
+
+  // Tokenize each turn into word/space items with timings
+  const TURNS = RAW_TURNS.map((t, i) => {
+    const end = RAW_TURNS[i+1] ? RAW_TURNS[i+1].start - 0.2 : TOTAL;
+    const tokens = t.text.split(/(\s+)/);
+    const wordCount = tokens.filter(w => w.trim().length > 0).length;
+    const perWord = (end - t.start) / Math.max(1, wordCount);
+    let wi = 0;
+    const words = tokens.map(w => {
+      if (!w.trim()) return { text: w, space: true };
+      const ws = t.start + wi * perWord;
+      wi++;
+      return { text: w, space: false, start: ws, end: ws + perWord };
+    });
+    return { ...t, end, words };
+  });
+
+  // ---------- Audio (Web Speech API TTS) ----------
+  // Intro audio node — used only for time reference and duration sync (TTS-driven)
+  let audio = { 
+    paused: true, 
+    duration: TOTAL, 
+    currentTime: 0, 
+    play: () => {}, 
+    pause: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {}
+  };
+  let audioStartTime = 0; // real-world Date.now() when last TTS started
+
+  // Web Speech API TTS
+  function speakAll() {
+    return new Promise((resolve) => {
+      if (!window.speechSynthesis) { resolve(); return; }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance();
+      // Collect all Claudio lines as one flowing script
+      const lines = RAW_TURNS.filter(t => t.who === 'Claudio').map(t => t.text);
+      utter.text = lines.join(' ');
+      utter.rate = 0.92;
+      utter.pitch = 0.95;
+      utter.lang = 'en-US';
+      // Pick a warm voice
+      const voices = window.speechSynthesis.getVoices().filter(v => v.lang.startsWith('en'));
+      if (voices.length > 0) utter.voice = voices[0];
+      audioStartTime = Date.now();
+      utter.onend = () => { audio.paused = true; resolve(); };
+      utter.onerror = () => { audio.paused = true; resolve(); };
+      audio.paused = false;
+      window.speechSynthesis.speak(utter);
+    });
+  }
+
+  // Simulate audio.currentTime advancing in real time during TTS
+  function startUITicker() {
+    if (!audio.paused && audioStartTime > 0) {
+      audio.currentTime = (Date.now() - audioStartTime) / 1000;
+    }
+    updateUI();
+    if (!audio.paused) requestAnimationFrame(startUITicker);
+  }
+
+  const songAudio = new Audio();
+  songAudio.preload = 'auto';
+  songAudio.crossOrigin = 'anonymous';
+  songAudio.volume = tweaks.bedVolume;
+  songAudio.loop = true;
+  // 通过服务器代理流获取音频（绕过 CDN 封锁）
+  songAudio.src = `/api/music/stream/${PILOT_SONG_ID}`;
+
+  // TTS ends → fade song bed and reset
+  // (handled inside speakAll() via onend/onerror → audio.paused = true)
+
+  // ---------- DOM refs ----------
+  const headerStatus = document.getElementById('headerStatus');
+  const headerTime   = document.getElementById('headerTime');
+  const dotLive      = document.getElementById('dotLive');
+  const playerTime   = document.getElementById('playerTime');
+  const scrubber     = document.getElementById('scrubber');
+  const playBtn      = document.getElementById('playBtn');
+  const iconPause    = document.getElementById('iconPause');
+  const iconPlay     = document.getElementById('iconPlay');
+  const transcriptScroll = document.getElementById('transcriptScroll');
+
+  // ---------- Transcript render ----------
+  const turnEls = TURNS.map(t => {
+    const turn = document.createElement('div');
+    turn.className = 'turn';
+    const head = document.createElement('div');
+    head.className = 'turn-head';
+    head.innerHTML = `<span class="who">${t.who}</span> • ${mmss(t.start)}`;
+    const body = document.createElement('div');
+    body.className = 'turn-body';
+    const wordEls = t.words.map(w => {
+      const span = document.createElement('span');
+      span.textContent = w.text;
+      if (!w.space) span.className = 'word';
+      body.appendChild(span);
+      return { span, w };
+    });
+    turn.appendChild(head);
+    turn.appendChild(body);
+    transcriptScroll.appendChild(turn);
+    return { turn, wordEls, meta: t };
+  });
+  const spacer = document.createElement('div');
+  spacer.style.height = '20px';
+  transcriptScroll.appendChild(spacer);
+
+  // ---------- Scrubber render ----------
+  const SCRUB_COUNT = 56;
+  const scrubBarEls = [];
+  for (let i = 0; i < SCRUB_COUNT; i++) {
+    const n1 = Math.sin(i * 0.6) * 0.5 + 0.5;
+    const n2 = Math.sin(i * 0.23 + 1.3) * 0.5 + 0.5;
+    const env = 0.5 + 0.5 * Math.sin((i / SCRUB_COUNT) * Math.PI);
+    const h = 6 + (n1 * 0.6 + n2 * 0.4) * env * 18;
+    const bar = document.createElement('div');
+    bar.className = 'player-bar';
+    bar.style.height = h + 'px';
+    scrubber.appendChild(bar);
+    scrubBarEls.push(bar);
+  }
+
+  function seekFromEvent(e) {
+    const rect = scrubber.getBoundingClientRect();
+    const cx = e.clientX ?? (e.touches && e.touches[0]?.clientX);
+    if (cx == null) return;
+    const p = Math.max(0, Math.min(1, (cx - rect.left) / rect.width));
+    const t = p * (audio.duration || TOTAL);
+    audio.currentTime = t;
+    const songDur = isFinite(songAudio.duration) && songAudio.duration > 0 ? songAudio.duration : 30;
+    songAudio.currentTime = t % songDur;
+  }
+  scrubber.addEventListener('pointerdown', e => {
+    scrubber.setPointerCapture(e.pointerId);
+    seekFromEvent(e);
+  });
+  scrubber.addEventListener('pointermove', e => {
+    if (e.buttons) seekFromEvent(e);
+  });
+
+  // ---------- Play/pause ----------
+  function syncPlayButton() {
+    const playing = !audio.paused;
+    iconPause.style.display = playing ? '' : 'none';
+    iconPlay.style.display  = playing ? 'none' : '';
+    playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    dotLive.style.display = playing ? '' : 'none';
+  }
+  audio.addEventListener('play',  syncPlayButton);
+  audio.addEventListener('pause', syncPlayButton);
+
+  // Web Audio analyser
+  let analyser = null;
+  let freqData = null;
+  let audioCtx = null;
+  function ensureAnalyser() {
+    if (analyser) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      audioCtx = new AC();
+      const src = audioCtx.createMediaElementSource(songAudio);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.82;
+      src.connect(analyser);
+      analyser.connect(audioCtx.destination);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+    } catch (e) {
+      analyser = null;
+    }
+  }
+  let ttsPlaying = false;
+
+  playBtn.addEventListener('click', () => {
+    ensureAnalyser();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    if (audio.paused) {
+      // Start TTS + music bed
+      ttsPlaying = true;
+      songAudio.play().catch(() => {});
+      speakAll().then(() => {
+        ttsPlaying = false;
+        audio.paused = true;
+        // Fade out music bed
+        const fadeMs = 600;
+        const start = performance.now();
+        const v0 = songAudio.volume;
+        const fade = (now) => {
+          const t = Math.min(1, (now - start) / fadeMs);
+          songAudio.volume = v0 * (1 - t);
+          if (t < 1) requestAnimationFrame(fade);
+          else { songAudio.pause(); songAudio.currentTime = 0; songAudio.volume = tweaks.bedVolume; }
+        };
+        requestAnimationFrame(fade);
+        syncPlayButton();
+      });
+      syncPlayButton();
+      requestAnimationFrame(startUITicker);
+    } else {
+      // Pause TTS
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      audio.paused = true;
+      ttsPlaying = false;
+      songAudio.pause();
+      syncPlayButton();
+    }
+  });
+  syncPlayButton();
+
+  // Header clock
+  function updateClock() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    headerTime.textContent = `${hh}:${mm}`;
+  }
+  updateClock();
+  setInterval(updateClock, 30 * 1000);
+
+  // ---------- Transcript auto-scroll ----------
+  let lastScrollBucket = -1;
+  function maybeScrollToActive(time) {
+    const bucket = Math.floor(time / 2);
+    if (bucket === lastScrollBucket) return;
+    lastScrollBucket = bucket;
+    const active = turnEls.find(({ meta }) => time >= meta.start && time < meta.end);
+    if (!active) return;
+    const elRect = transcriptScroll.getBoundingClientRect();
+    const aRect  = active.turn.getBoundingClientRect();
+    const desired = aRect.top - elRect.top + transcriptScroll.scrollTop - 24;
+    transcriptScroll.scrollTo({ top: desired, behavior: 'smooth' });
+  }
+
+  // ---------- UI update ----------
+  function updateUI() {
+    const time = audio.currentTime;
+    const total = audio.duration || TOTAL;
+    const playing = !audio.paused;
+
+    playerTime.textContent = mmss(time);
+
+    const played = Math.round((time / total) * SCRUB_COUNT);
+    for (let i = 0; i < SCRUB_COUNT; i++) {
+      scrubBarEls[i].classList.toggle('played', i < played);
+    }
+
+    for (const { turn, wordEls, meta } of turnEls) {
+      const isActive  = time >= meta.start && time < meta.end;
+      const isPast    = time >= meta.end;
+      const isPending = time < meta.start;
+      turn.classList.toggle('pending', isPending);
+      turn.classList.toggle('active',  isActive);
+
+      for (const { span, w } of wordEls) {
+        if (w.space) continue;
+        let cls = 'word ';
+        if (time >= w.end) cls += 'said';
+        else if (time >= w.start) cls += 'current';
+        else cls += (isPast ? 'said' : 'future');
+        if (span.className !== cls) span.className = cls;
+      }
+    }
+
+    headerStatus.textContent = playing ? 'Speaking…' : 'Paused';
+    maybeScrollToActive(time);
+  }
+
+  function tick() {
+    updateUI();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // ---------- Live waveform ----------
+  const canvas = document.getElementById('waveCanvas');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  let cw = 0, ch = 0;
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    cw = rect.width; ch = rect.height;
+    canvas.width  = cw * dpr;
+    canvas.height = ch * dpr;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.scale(dpr, dpr);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  let phase = 0;
+  function rand(i) {
+    const x = Math.sin(i * 12.9898) * 43758.5453;
+    return x - Math.floor(x);
+  }
+  function drawWave() {
+    ctx.clearRect(0, 0, cw, ch);
+    const barGap = 2, barWidth = 2;
+    const step = barGap + barWidth;
+    const count = Math.floor(cw / step);
+    phase += !audio.paused ? 0.06 * tweaks.waveSpeed : 0.004;
+
+    const live = analyser && !audio.paused;
+    if (live) analyser.getByteFrequencyData(freqData);
+    const binsUsed = live ? Math.floor(freqData.length * 0.42) : 0;
+
+    for (let i = 0; i < count; i++) {
+      const x = i * step + (cw - count * step) / 2;
+      const center = i / count;
+      const env = 0.55 + 0.45 * Math.sin(center * Math.PI);
+
+      const n1 = Math.sin(i * 0.18 + phase * 2.2) * 0.5 + 0.5;
+      const n2 = Math.sin(i * 0.42 + phase * 1.1 + rand(i) * 6) * 0.5 + 0.5;
+      const n3 = Math.sin(i * 0.08 + phase * 0.8) * 0.5 + 0.5;
+      const noise = rand(i + Math.floor(phase * 3)) * 0.3;
+      const proc = (n1 * 0.55 + n2 * 0.35 + n3 * 0.10);
+
+      let amp;
+      if (live) {
+        const bin = 1 + Math.floor((i / count) * binsUsed);
+        const level = freqData[bin] / 255;
+        amp = level * 0.7 + proc * 0.3;
+      } else {
+        amp = proc;
+      }
+
+      let h = amp * env * ch * 1.25 * tweaks.waveIntensity;
+      h += noise * (live ? 6 : 12);
+      h = Math.max(4, Math.min(ch - 4, h));
+      const y = ch - h;
+      const alpha = 0.55 + 0.4 * (1 - (i / count - 0.5) ** 2 * 2);
+      ctx.fillStyle = `rgba(255,255,255,${Math.min(0.9, alpha)})`;
+      ctx.fillRect(x, y, barWidth, h);
+    }
+    requestAnimationFrame(drawWave);
+  }
+  drawWave();
+
+  // ---------- Tweaks wiring ----------
+  const fluidBlue   = document.querySelector('.fluid.blue');
+  const fluidViolet = document.querySelector('.fluid.violet');
+  const fluidAccent = document.querySelector('.fluid.accent');
+  const headerEl    = document.querySelector('.header');
+
+  function applyTweaks() {
+    fluidBlue.style.filter = `blur(${tweaks.blur * 2}px) saturate(1.1)`;
+    fluidBlue.style.background =
+      `radial-gradient(circle at 40% 40%,
+        oklch(0.62 0.17 ${tweaks.blueHue}) 0%,
+        oklch(0.48 0.18 ${tweaks.blueHue + 3}) 40%,
+        oklch(0.30 0.12 ${tweaks.blueHue + 5} / 0) 72%)`;
+
+    fluidViolet.style.filter = `blur(${tweaks.blur * 2}px) saturate(1.1)`;
+    fluidViolet.style.background =
+      `radial-gradient(circle at 50% 50%,
+        oklch(0.58 0.19 ${tweaks.violetHue}) 0%,
+        oklch(0.42 0.20 ${tweaks.violetHue - 5}) 42%,
+        oklch(0.28 0.14 ${tweaks.violetHue - 10} / 0) 72%)`;
+
+    const mid = (tweaks.blueHue + tweaks.violetHue) / 2;
+    fluidAccent.style.filter = `blur(${tweaks.blur * 1.6}px) saturate(1.1)`;
+    fluidAccent.style.background =
+      `radial-gradient(circle at 50% 50%,
+        oklch(0.70 0.18 ${mid}) 0%,
+        oklch(0.50 0.18 ${mid - 5}) 45%,
+        oklch(0.30 0.12 ${mid - 10} / 0) 72%)`;
+
+    headerEl.style.background = `linear-gradient(180deg, ${tweaks.accentHeader} 0%, #16161a 100%)`;
+  }
+  applyTweaks();
+
+  // Toggle panel
+  const tweaksPanel = document.getElementById('tweaks');
+  document.getElementById('tweaksToggle').addEventListener('click', () => {
+    tweaksPanel.classList.toggle('visible');
+  });
+
+  // Header swatches
+  const HEADERS = [
+    { key: 'black', v: '#0c0c0e' },
+    { key: 'navy',  v: '#0b1220' },
+    { key: 'plum',  v: '#1a0f1e' },
+  ];
+  const swatchesEl = document.getElementById('swatches');
+  const swatchEls = HEADERS.map(h => {
+    const s = document.createElement('div');
+    s.className = 'swatch' + (tweaks.accentHeader === h.v ? ' active' : '');
+    s.style.background = h.v;
+    s.addEventListener('click', () => {
+      tweaks.accentHeader = h.v;
+      swatchEls.forEach((el, i) => el.classList.toggle('active', HEADERS[i].v === h.v));
+      applyTweaks();
+    });
+    swatchesEl.appendChild(s);
+    return s;
+  });
+
+  // Sliders
+  const sliders = [
+    { id: 'inBlueHue',       key: 'blueHue',       label: 'lblBlueHue',       fmt: v => v + '°' },
+    { id: 'inVioletHue',     key: 'violetHue',     label: 'lblVioletHue',     fmt: v => v + '°' },
+    { id: 'inBlur',          key: 'blur',          label: 'lblBlur',          fmt: v => v + 'px' },
+    { id: 'inWaveIntensity', key: 'waveIntensity', label: 'lblWaveIntensity', fmt: v => parseFloat(v).toFixed(1) },
+    { id: 'inBedVolume',     key: 'bedVolume',     label: 'lblBedVolume',     fmt: v => parseFloat(v).toFixed(2) },
+  ];
+  for (const s of sliders) {
+    const input = document.getElementById(s.id);
+    const label = document.getElementById(s.label);
+    input.addEventListener('input', () => {
+      const v = parseFloat(input.value);
+      tweaks[s.key] = v;
+      label.textContent = s.fmt(v);
+      if (s.key === 'bedVolume') {
+        songAudio.volume = v;
+      }
+      applyTweaks();
+    });
+  }
+
+  // ---------- Song meta + mini player ----------
+  // Wire top-nav MUSIC link to Apple Music
+  document.getElementById('topnavMusic').href = 'https://music.apple.com';
+
+  document.getElementById('metaName').innerHTML = 'Claudio FM<br>Pilot Episode';
+  const metaSub = document.getElementById('metaSub');
+  metaSub.textContent = '';
+  const subLabel = document.createElement('span');
+  subLabel.textContent = 'If — Bread';
+  metaSub.appendChild(subLabel);
+
+  const metaSource = document.createElement('a');
+  metaSource.className = 'meta-source';
+  metaSource.href = 'https://music.apple.com';
+  metaSource.target = '_blank';
+  metaSource.rel = 'noopener';
+  metaSource.setAttribute('aria-label', 'Listen to full song on Apple Music');
+  metaSource.innerHTML = `
+    <svg width="11" height="11" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+      <path d="M11.2 1.8v6.9c0 1.4-1 2.4-2.3 2.4-1.2 0-2.1-.8-2.1-1.9 0-1.1 1-1.9 2.1-1.9.4 0 .8.1 1.1.3V3.9L5.9 5.2v5.1c0 1.4-1 2.4-2.3 2.4-1.2 0-2.1-.8-2.1-1.9 0-1.1 1-1.9 2.1-1.9.4 0 .8.1 1.1.3V2.6l6.5-.8z"/>
+    </svg>
+    Listen on Apple Music
+    <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 2h5v5"/>
+      <path d="M8 2L2.5 7.5"/>
+    </svg>
+  `;
+  metaSub.appendChild(metaSource);
+
+  const mpBtn       = document.getElementById('mpBtn');
+  const mpIconPlay  = document.getElementById('mpIconPlay');
+  const mpIconPause = document.getElementById('mpIconPause');
+  const mpFill      = document.getElementById('mpFill');
+  const mpTimeEl    = document.getElementById('mpTime');
+  const mpLine      = document.getElementById('mpLine');
+
+  function mpRender() {
+    const dur = isFinite(songAudio.duration) && songAudio.duration > 0 ? songAudio.duration : 30;
+    const t = Math.max(0, Math.min(dur, songAudio.currentTime));
+    const p = t / dur;
+    mpFill.style.width = (p * 100) + '%';
+    mpTimeEl.textContent = `${mmss(t)} / ${mmss(dur)}`;
+  }
+  function syncMpIcon() {
+    const playing = !songAudio.paused;
+    mpIconPlay.style.display  = playing ? 'none' : '';
+    mpIconPause.style.display = playing ? '' : 'none';
+    mpBtn.setAttribute('aria-label', playing ? 'Pause song' : 'Play song');
+  }
+  songAudio.addEventListener('timeupdate', mpRender);
+  songAudio.addEventListener('loadedmetadata', mpRender);
+  songAudio.addEventListener('play', syncMpIcon);
+  songAudio.addEventListener('pause', syncMpIcon);
+
+  mpBtn.addEventListener('click', () => playBtn.click());
+  mpLine.addEventListener('pointerdown', e => {
+    const rect = mpLine.getBoundingClientRect();
+    const dur = isFinite(songAudio.duration) && songAudio.duration > 0 ? songAudio.duration : 30;
+    const t = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * dur;
+    songAudio.currentTime = t;
+    audio.currentTime = Math.min(t, audio.duration || TOTAL);
+    mpRender();
+  });
+  mpRender();
+  syncMpIcon();
+
+  // Autoplay — start TTS on first user gesture
+  (function armAutoplay() {
+    const attempt = () => {
+      ensureAnalyser();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      audio.paused = false;
+      ttsPlaying = true;
+      songAudio.play().catch(() => {});
+      speakAll().then(() => {
+        ttsPlaying = false;
+        audio.paused = true;
+        const fadeMs = 600;
+        const start = performance.now();
+        const v0 = songAudio.volume;
+        const fade = (now) => {
+          const t = Math.min(1, (now - start) / fadeMs);
+          songAudio.volume = v0 * (1 - t);
+          if (t < 1) requestAnimationFrame(fade);
+          else { songAudio.pause(); songAudio.currentTime = 0; songAudio.volume = tweaks.bedVolume; }
+        };
+        requestAnimationFrame(fade);
+        syncPlayButton();
+      });
+      syncPlayButton();
+      requestAnimationFrame(startUITicker);
+    };
+    const cleanup = () => {
+      window.removeEventListener('pointerdown', onGesture);
+      window.removeEventListener('keydown', onGesture);
+      window.removeEventListener('touchstart', onGesture);
+      window.removeEventListener('click', onGesture);
+    };
+    const onGesture = () => {
+      if (ttsPlaying) { cleanup(); return; }
+      cleanup();
+      attempt();
+    };
+    window.addEventListener('pointerdown', onGesture);
+    window.addEventListener('keydown', onGesture);
+    window.addEventListener('touchstart', onGesture);
+    window.addEventListener('click', onGesture);
+    attempt();
+  })();
+})();
+</script>
+</body>
+</html>
